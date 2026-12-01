@@ -14,10 +14,10 @@
     neostandard "0.14.1"
     typescript-eslint "8.72.2"
 
-"@book000/node-utils@1.26.54":
-  version "1.26.54"
-  resolved "https://registry.yarnpkg.com/@book000/node-utils/-/node-utils-1.26.54.tgz#d66091d06494105de9a8c0ece82cab3631cfdd95"
-  integrity sha512-K2UYUpzCE5F2pyWCYLksu15J9KQzA+J0dYS3c46Pomu9z7qBSyRPO+YUtcgPa3OV1uRxB2le6xQsT/x66Df0fg==
+"@book000/node-utils@1.26.55":
+  version "1.26.55"
+  resolved "https://registry.yarnpkg.com/@book000/node-utils/-/node-utils-1.26.55.tgz#c92254792731b3db4821c26c5c19f041a4945b2a"
+  integrity sha512-olTTV/F0cqCfPqff/6kncsttBKUKPdbVxeIXHT0Ea+ar9CFp6eAieGz0SWoh87GlbjY7+V1uUfwi86s1UKHAxQ==
   dependencies:
     "@sentry/node" "11.20.0"
     cycle "1.0.3"
