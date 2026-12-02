@@ -21,8 +21,8 @@ YouTube プレイリストの動画をダウンロードし、MP3 へ変換し�
 - `downloader/`: ダウンロード・変換・タグ付けを行うバックエンド (Node.js、`ts-node`)。
 - `viewer/`: 楽曲メタデータを編集する Nuxt 4 + Vuetify 4 のフロントエンド。
 - 両者は `/data` を共有ボリュームとして使い、JSON ファイル (`tracks.json`、`webhook-tracks.json`、`video-metadata.json`) と MP3 (`tracks/`) を介してデータをやり取りする。
-- `downloader` と `viewer` は独立した yarn プロジェクトで、ルートに `package.json` はない。依存関係は各ディレクトリで `yarn install` する。
-- パッケージマネージャーは yarn 1.x (Classic)、ランタイムは Node.js (バージョンは各ディレクトリの `.node-version`)。
+- `downloader` と `viewer` は独立した pnpm プロジェクトで、ルートに `package.json` はない。依存関係は各ディレクトリで `pnpm install` する。
+- パッケージマネージャーは pnpm、ランタイムは Node.js (バージョンは各ディレクトリの `.node-version`)。
 - 実行環境に必要な外部ツール: `yt-dlp`、`ffmpeg`、`sox`、`mp3gain` または `rgain3`、`echoprint-codegen`。
 
 ## 開発コマンド
@@ -30,24 +30,24 @@ YouTube プレイリストの動画をダウンロードし、MP3 へ変換し�
 ### downloader (`downloader/`)
 
 ```bash
-yarn install       # 依存関係のインストール
-yarn dev           # 開発モードで実行 (ts-node-dev)
-yarn test          # Node.js 組み込みのテストを実行
-yarn compile:test  # 型チェックのみ (出力なし)
-yarn lint          # Prettier / ESLint / tsc
-yarn fix           # Prettier / ESLint の自動修正
+pnpm install       # 依存関係のインストール
+pnpm dev           # 開発モードで実行 (ts-node-dev)
+pnpm test          # Node.js 組み込みのテストを実行
+pnpm compile:test  # 型チェックのみ (出力なし)
+pnpm lint          # Prettier / ESLint / tsc
+pnpm fix           # Prettier / ESLint の自動修正
 ```
 
-`yarn compile` と `yarn lint:tsc` は `dist/` へ出力する。`yarn build` は名前に反して `ts-node` で起動するコマンドで、コンテナの `entrypoint.sh` が使う。
+`pnpm compile` と `pnpm lint:tsc` は `dist/` へ出力する。`pnpm build` は名前に反して `ts-node` で起動するコマンドで、コンテナの `entrypoint.sh` が使う。
 
 ### viewer (`viewer/`)
 
 ```bash
-yarn install  # 依存関係のインストール (postinstall で nuxt prepare を実行)
-yarn dev      # 開発サーバー
-yarn build    # 本番ビルド
-yarn lint     # ESLint / 型検査 (nuxt typecheck)
-yarn fix      # ESLint の自動修正
+pnpm install  # 依存関係のインストール (postinstall で nuxt prepare を実行)
+pnpm dev      # 開発サーバー
+pnpm build    # 本番ビルド
+pnpm lint     # ESLint / 型検査 (nuxt typecheck)
+pnpm fix      # ESLint の自動修正
 ```
 
 ## ディレクトリ構成
@@ -63,8 +63,8 @@ yarn fix      # ESLint の自動修正
 
 変更後は次を実行して確認する。
 
-- downloader: `yarn test`、`yarn lint`、`yarn compile:test`
-- viewer: `yarn lint`
+- downloader: `pnpm test`、`pnpm lint`、`pnpm compile:test`
+- viewer: `pnpm lint`
 
 ## 守るべきルール
 

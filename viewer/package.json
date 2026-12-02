@@ -13,8 +13,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test": "node --test tests/",
-    "lint": "run-p -c lint:eslint lint:tsc",
-    "fix": "run-s fix:eslint",
+    "lint": "run-z lint:eslint,lint:tsc",
+    "fix": "run-z fix:eslint",
     "lint:eslint": "eslint . -c eslint.config.mjs",
     "lint:tsc": "nuxt typecheck",
     "fix:eslint": "eslint . -c eslint.config.mjs --fix"
@@ -26,12 +26,12 @@
     "@types/node": "26.6.11",
     "eslint": "10.16.0",
     "nuxt": "4.7.0",
+    "run-z": "2.1.0",
     "sass": "1.108.2",
     "typescript": "6.0.3",
     "vite-plugin-eslint": "1.8.1",
     "vue-tsc": "3.3.14",
-    "vuetify": "4.3.5",
-    "yarn-run-all": "3.1.1"
+    "vuetify": "4.3.5"
   },
-  "packageManager": "yarn@1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610"
+  "packageManager": "pnpm@12.26.0"
 }

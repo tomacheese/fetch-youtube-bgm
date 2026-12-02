@@ -15,4 +15,4 @@ GitHub Copilot のコードレビュー向けの指示。開発手順・規約�
 - フォーマットや lint で機械的に検出できる差分。
 - 自動テストの欠如そのもの。
 - 日本語のコメント・ドキュメント (意図的)。
-- yarn 1.x (Classic) の使用、およびルート `package.json` を持たない `downloader` / `viewer` 分離構成。
+- pnpm の使用、およびルート `package.json` を持たない `downloader` / `viewer` 分離構成。

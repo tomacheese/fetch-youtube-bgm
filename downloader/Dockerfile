@@ -1,3 +1,5 @@
+FROM ghcr.io/pnpm/pnpm:12.26.0-alpine AS pnpm
+
 FROM buildpack-deps:bookworm AS echogen-builder
 
 WORKDIR /build
@@ -20,6 +22,12 @@ WORKDIR /build
 RUN rm -rf echoprint-codegen
 
 FROM node:24 AS runner
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME/bin:$PATH"
+
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 # hadolint ignore=DL3008
 RUN apt-get update && \
@@ -52,12 +60,10 @@ COPY --from=echogen-builder /usr/local/bin/echoprint-codegen /usr/local/bin/echo
 
 WORKDIR /app
 
-COPY package.json yarn.lock requirements.txt ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml requirements.txt ./
 
 # hadolint ignore=DL3016
-RUN echo network-timeout 600000 > .yarnrc && \
-  yarn install --frozen-lockfile && \
-  yarn cache clean && \
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile && \
   pip install --no-cache-dir --upgrade --break-system-packages --requirement requirements.txt
 
 # sharp のネイティブバインディングと libvips の組が整合していることをビルド時に検証する
