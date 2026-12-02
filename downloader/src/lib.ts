@@ -450,10 +450,9 @@ export function sanitizeSecrets(text: string): string {
  * Buffer または文字列のときだけ stderr として扱い、そうでなければ起動失敗の理由を返す
  *
  * @param error 捕捉したエラー
- * @param command 実行したコマンド名
  * @returns sanitize 済みの診断文字列。取り出せない場合は null
  */
-function getErrorStderr(error: unknown, command: string): string | null {
+function getErrorStderr(error: unknown): string | null {
   if (typeof error !== 'object' || error === null) {
     return null
   }
@@ -468,7 +467,7 @@ function getErrorStderr(error: unknown, command: string): string | null {
   }
   // 非同期の execFile は起動失敗時に stderr が空文字になるため、空の場合も起動失敗の理由を探す
   return 'code' in error && typeof error.code === 'string'
-    ? `Failed to spawn ${command}: ${error.code}`
+    ? `Failed to spawn yt-dlp: ${error.code}`
     : null
 }
 
@@ -492,7 +491,7 @@ export function getPlaylistVideoIds(playlistId: string) {
       stdio: 'pipe',
     })
   } catch (error) {
-    const stderr = getErrorStderr(error, 'yt-dlp')
+    const stderr = getErrorStderr(error)
     throw new Error(
       `Failed to get playlist video IDs${stderr ? `: ${stderr}` : ''}`,
     )
@@ -559,7 +558,7 @@ export function downloadVideo(videoId: string): DownloadResult {
     return {
       success: false,
       exitCode,
-      stderr: getErrorStderr(error, 'yt-dlp'),
+      stderr: getErrorStderr(error),
     }
   }
 }
@@ -603,7 +602,7 @@ export async function getVideoMetadata(
     // error.message には実行したコマンド全体(プロキシの認証情報が
     // 埋め込まれている場合はそれも含む)が含まれるため、ログには出力しない。
     // yt-dlp 自身のエラー出力である stderr のみを診断情報として残す
-    const stderr = getErrorStderr(error, 'yt-dlp')
+    const stderr = getErrorStderr(error)
     logger.warn(
       `⚠️ Failed to get metadata for ${videoId}${stderr ? `: ${stderr}` : ''}`,
     )
