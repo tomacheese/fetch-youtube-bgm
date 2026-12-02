@@ -2,7 +2,7 @@
 
 while :
 do
-  yarn build || true
+  pnpm build || true
 
   echo "Process exited. Restarting in 10 seconds..."
   sleep 10

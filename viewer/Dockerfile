@@ -1,17 +1,23 @@
+FROM ghcr.io/pnpm/pnpm:12.26.0-alpine AS pnpm
+
 FROM node:24 AS builder
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME/bin:$PATH"
+
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 WORKDIR /build
 
-COPY package.json yarn.lock ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-RUN echo network-timeout 600000 > .yarnrc && \
-  yarn install --frozen-lockfile --non-interactive && \
-  yarn cache clean
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 COPY nuxt.config.ts .
 COPY src src
 
-RUN yarn build
+RUN pnpm build
 
 FROM node:24 AS runner
 
