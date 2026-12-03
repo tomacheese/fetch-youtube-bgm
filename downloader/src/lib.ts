@@ -2,7 +2,7 @@ import axios, { AxiosProxyConfig } from 'axios'
 import { execFile, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import NodeID3 from 'node-id3'
-import { Logger } from '@book000/node-utils'
+import { Logger, writeJsonAtomicSync } from '@book000/node-utils'
 import sharp from 'sharp'
 import path from 'node:path'
 import { promisify } from 'node:util'
@@ -647,9 +647,7 @@ export function getVideoMetadataStore(): VideoMetadataFile {
  * @param store 書き込む内容
  */
 function writeVideoMetadataStore(store: VideoMetadataFile) {
-  const tempPath = `${VIDEO_METADATA_STORE_PATH}.tmp`
-  fs.writeFileSync(tempPath, JSON.stringify(store))
-  fs.renameSync(tempPath, VIDEO_METADATA_STORE_PATH)
+  writeJsonAtomicSync(VIDEO_METADATA_STORE_PATH, store)
 }
 
 /**
