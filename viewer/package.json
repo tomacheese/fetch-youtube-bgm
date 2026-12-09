@@ -33,5 +33,5 @@
     "vue-tsc": "3.4.0",
     "vuetify": "4.3.6"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.27.0"
 }
