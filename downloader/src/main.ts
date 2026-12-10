@@ -224,12 +224,24 @@ export class ParallelFetchVideoMetadata {
    * メタデータに変更がなくても、出力先ファイルが外部要因(手動削除・破損等)で
    * 失われている場合は再処理が必要なため、スキップ判定の前提としてこのチェックを行う
    *
+   * トラック情報を取得できなかった場合は、ファイル名を決められないため false を返す (再処理扱い)
+   *
    * @param id 動画 ID
    * @returns ファイルが存在すれば true
    */
   private async hasExistingTrackFile(id: string): Promise<boolean> {
     const config = getConfig()
-    const track = await getTrack(id)
+    let track
+    try {
+      track = await getTrack(id)
+    } catch (error) {
+      Logger.configure(
+        `ParallelFetchVideoMetadata.hasExistingTrackFile#${id}`,
+      ).warn(
+        `⚠️ Failed to get track information for ${id}, treating as changed: ${(error as Error).message}`,
+      )
+      return false
+    }
     const filename = getFilename(config, track)
     const file = `/data/tracks/${filename}`
     if (!fs.existsSync(file)) {
@@ -327,7 +339,16 @@ export class ParallelProcessVideo {
     }
 
     // 登録されているトラック情報を取得
-    const track = await getTrack(id)
+    let track
+    try {
+      track = await getTrack(id)
+    } catch (error) {
+      // MusicBrainz の一時的な障害 (503 等) で全体を止めず、この動画だけ次回へ持ち越す
+      logger.warn(
+        `⚠️ Failed to get track information for ${id}, skipping processing: ${(error as Error).message}`,
+      )
+      return
+    }
     if (!track.track && getDefinedTracks().every((item) => item.vid !== id)) {
       // トラック情報がない場合は、デフォルト値を設定
       addTrack(id, videoInfo)
