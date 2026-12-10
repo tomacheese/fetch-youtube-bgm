@@ -387,12 +387,22 @@ export class ParallelProcessVideo {
       fs.unlinkSync(`/data/tracks/${oldFile}`)
     }
 
-    // 音声指紋が同じなら内容は変わっていないため、コピーせずスキップする
-    if (
-      fs.existsSync(`/data/tracks/${filename}`) &&
-      getEchoPrint(`/data/tracks/${filename}`) ===
-        getEchoPrint(downloadedFilePath)
-    ) {
+    // 音声指紋が同じなら内容は変わっていないため、コピーせずスキップする。
+    // 指紋の算出に失敗しても全体を止めないよう、別内容として扱う
+    let isSameAudio = false
+    if (fs.existsSync(`/data/tracks/${filename}`)) {
+      try {
+        isSameAudio =
+          getEchoPrint(`/data/tracks/${filename}`) ===
+          getEchoPrint(downloadedFilePath)
+      } catch (error) {
+        logger.warn(
+          `⚠️ Failed to compare audio fingerprints for ${id}, copying anyway:`,
+          error as Error,
+        )
+      }
+    }
+    if (isSameAudio) {
       updateTrackTags(`/data/tracks/${filename}`, track)
       logger.info(`⏭️ Skipping because the file is the same: ${id}`)
       this.updateMetadataStoreIfFetched(id)
