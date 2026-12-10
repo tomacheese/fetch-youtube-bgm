@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { Logger } from '@book000/node-utils'
+import { throttle, withRetry } from './retry'
 
 import DateTimeFormat = Intl.DateTimeFormat
 
@@ -200,15 +201,31 @@ interface VideoInformation {
   artist: string
 }
 
-export class MusicBrainz {
-  public static async searchUrl(url: string): Promise<IUrlList> {
-    const endpointUrl = `https://musicbrainz.org/ws/2/url?query="${url}"&fmt=json`
-    const response = await axios.get<IUrlList>(endpointUrl, {
+/** MusicBrainz の利用規約に合わせ、リクエストは最大 1 req/s とする */
+const REQUEST_INTERVAL_MS = 1000
+
+/**
+ * MusicBrainz API へ GET リクエストする (1 req/s のスロットル、429 / 503 は指数バックオフで再試行)
+ *
+ * @param url リクエスト先 URL
+ * @returns axios のレスポンス
+ */
+function getWithRetry<T>(url: string) {
+  return withRetry(async () => {
+    await throttle(REQUEST_INTERVAL_MS)
+    return axios.get<T>(url, {
       headers: {
         'User-Agent':
           'fetch-youtube-bgm (https://github.com/tomacheese/fetch-youtube-bgm)',
       },
     })
+  })
+}
+
+export class MusicBrainz {
+  public static async searchUrl(url: string): Promise<IUrlList> {
+    const endpointUrl = `https://musicbrainz.org/ws/2/url?query="${url}"&fmt=json`
+    const response = await getWithRetry<IUrlList>(endpointUrl)
 
     if (response.status !== 200) {
       throw new Error(
@@ -221,12 +238,7 @@ export class MusicBrainz {
 
   public static async getRelease(releaseId: string): Promise<IRelease> {
     const endpointUrl = `https://musicbrainz.org/ws/2/release/${releaseId}?inc=artists&fmt=json`
-    const response = await axios.get<IRelease>(endpointUrl, {
-      headers: {
-        'User-Agent':
-          'fetch-youtube-bgm (https://github.com/tomacheese/fetch-youtube-bgm)',
-      },
-    })
+    const response = await getWithRetry<IRelease>(endpointUrl)
 
     if (response.status !== 200) {
       throw new Error(
@@ -246,6 +258,15 @@ export class MusicBrainz {
       `https://youtu.be/${vid}`,
       `https://music.youtube.com/watch?v=${vid}`,
     ]
+    // 再試行しても失敗した場合は例外を伝播させる。呼び出し側 (main.ts) がその動画だけ次回へ持ち越す
+    // (null を返すと YouTube 由来の情報が tracks.json に永続化され、MusicBrainz を再試行できなくなる)
+    return await this.fetchTrackInfo(youtubeUrls, logger)
+  }
+
+  private static async fetchTrackInfo(
+    youtubeUrls: string[],
+    logger: ReturnType<typeof Logger.configure>,
+  ): Promise<VideoInformation | null> {
     let releaseId: string | null = null
     for (const url of youtubeUrls) {
       const searchResult = await this.searchUrl(url)
