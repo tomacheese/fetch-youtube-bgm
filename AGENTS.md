@@ -18,7 +18,7 @@
 
 YouTube プレイリストの動画をダウンロードし、MP3 へ変換してメタデータを付与するサービス。ダウンロード、変換、タグ付与、音量調整、Web UI での編集、Discord 通知を行う。
 
-- `downloader/`: ダウンロード・変換・タグ付けを行うバックエンド (Node.js、`ts-node`)。
+- `downloader/`: ダウンロード・変換・タグ付けを行うバックエンド (Node.js。本番では tsc でビルドした JavaScript を `node` で実行し、開発時は `ts-node-dev` を使う)。
 - `viewer/`: 楽曲メタデータを編集する Nuxt 4 + Vuetify 4 のフロントエンド。
 - 両者は `/data` を共有ボリュームとして使い、JSON ファイル (`tracks.json`、`webhook-tracks.json`、`video-metadata.json`) と MP3 (`tracks/`) を介してデータをやり取りする。
 - `downloader` と `viewer` は独立した pnpm プロジェクトで、ルートに `package.json` はない。依存関係は各ディレクトリで `pnpm install` する。
@@ -32,13 +32,15 @@ YouTube プレイリストの動画をダウンロードし、MP3 へ変換し�
 ```bash
 pnpm install       # 依存関係のインストール
 pnpm dev           # 開発モードで実行 (ts-node-dev)
+pnpm build         # tsc でコンパイルのみ (dist/ へ出力)
+pnpm start         # ビルド済みの dist/main.js を実行
 pnpm test          # Node.js 組み込みのテストを実行
 pnpm compile:test  # 型チェックのみ (出力なし)
 pnpm lint          # Prettier / ESLint / tsc
 pnpm fix           # Prettier / ESLint の自動修正
 ```
 
-`pnpm compile` と `pnpm lint:tsc` は `dist/` へ出力する。`pnpm build` は名前に反して `ts-node` で起動するコマンドで、コンテナの `entrypoint.sh` が使う。
+`pnpm build` と `pnpm lint:tsc` は `dist/` へ出力する。コンテナの `entrypoint.sh` は `node dist/main.js` を直接実行する。
 
 ### viewer (`viewer/`)
 

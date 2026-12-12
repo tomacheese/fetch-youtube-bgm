@@ -2,7 +2,7 @@
 
 while :
 do
-  pnpm build || true
+  node dist/main.js || true
 
   echo "Process exited. Restarting in 10 seconds..."
   sleep 10

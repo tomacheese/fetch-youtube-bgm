@@ -1,4 +1,4 @@
-FROM ghcr.io/pnpm/pnpm:12.26.0-alpine AS pnpm
+FROM ghcr.io/pnpm/pnpm:12.28.0-alpine AS pnpm
 
 FROM buildpack-deps:bookworm AS echogen-builder
 
@@ -21,13 +21,34 @@ RUN cp echoprint-codegen /usr/local/bin/
 WORKDIR /build
 RUN rm -rf echoprint-codegen
 
-FROM node:24 AS runner
+FROM node:24 AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
 
 COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
+
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+FROM base AS prod-deps
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch --prod && \
+  pnpm install --prod --frozen-lockfile --offline
+
+FROM base AS builder
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
+
+COPY tsconfig.json ./
+COPY src src
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline && \
+  pnpm run build
+
+FROM node:24 AS runner
 
 # hadolint ignore=DL3008
 RUN apt-get update && \
@@ -60,11 +81,13 @@ COPY --from=echogen-builder /usr/local/bin/echoprint-codegen /usr/local/bin/echo
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml requirements.txt ./
+COPY requirements.txt ./
 
-# hadolint ignore=DL3016
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile && \
-  pip install --no-cache-dir --upgrade --break-system-packages --requirement requirements.txt
+RUN pip install --no-cache-dir --upgrade --break-system-packages --requirement requirements.txt
+
+COPY package.json ./
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
 
 # sharp のネイティブバインディングと libvips の組が整合していることをビルド時に検証する
 RUN node -e "require('sharp')({ create: { width: 1, height: 1, channels: 3, background: '#000' } }).png().toBuffer().then(() => process.exit(0)).catch((e) => { console.error(e); process.exit(1) })"
@@ -86,9 +109,6 @@ RUN curl -fsSL https://github.com/denoland/deno/releases/download/${DENO_VERSION
 
 COPY entrypoint.sh .
 RUN chmod +x entrypoint.sh
-
-COPY src src
-COPY tsconfig.json .
 
 ENV LOG_DIR=/data/logs
 ENV CONFIG_PATH=/data/config.json
