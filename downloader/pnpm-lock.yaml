@@ -184,22 +184,29 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@book000/node-utils':
+        specifier: 1.27.11
+        version: 1.27.11
+      axios:
+        specifier: 1.22.0
+        version: 1.22.0(debug@4.4.3)
+      node-id3:
+        specifier: 0.2.9
+        version: 0.2.9
+      sharp:
+        specifier: 0.35.6
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       '@book000/eslint-config':
         specifier: 1.16.123
         version: 1.16.123(eslint@10.16.0)(typescript@6.0.3)
-      '@book000/node-utils':
-        specifier: 1.27.11
-        version: 1.27.11
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
       '@types/sharp':
         specifier: 0.32.0
         version: 0.32.0(@types/node@26.6.11)
-      axios:
-        specifier: 1.22.0
-        version: 1.22.0(debug@4.4.3)
       eslint:
         specifier: 10.16.0
         version: 10.16.0
@@ -215,18 +222,12 @@ importers:
       eslint-plugin-promise:
         specifier: 7.3.0
         version: 7.3.0(eslint@10.16.0)
-      node-id3:
-        specifier: 0.2.9
-        version: 0.2.9
       npm-run-all2:
         specifier: 9.1.0
         version: 9.1.0
       prettier:
         specifier: 3.10.2
         version: 3.10.2
-      sharp:
-        specifier: 0.35.6
-        version: 0.35.6(@types/node@26.6.11)
       ts-node:
         specifier: 10.9.2
         version: 10.9.2(@types/node@26.6.11)(typescript@6.0.3)
