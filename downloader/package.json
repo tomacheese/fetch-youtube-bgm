@@ -28,7 +28,7 @@
     "sharp": "0.35.6"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.16.123",
+    "@book000/eslint-config": "1.18.23",
     "@types/node": "26.6.12",
     "@types/sharp": "0.32.0",
     "eslint": "10.17.0",
