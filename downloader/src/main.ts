@@ -5,6 +5,7 @@ import { sendDiscordMessage } from './discord'
 import {
   addId3Tag,
   addTrack,
+  METADATA_FAIL_OPEN_FINGERPRINT,
   recreateDirectories,
   downloadVideo,
   DownloadResult,
@@ -197,7 +198,11 @@ export class ParallelFetchVideoMetadata {
     )
     const metadata = await getVideoMetadata(id)
     if (!metadata) {
-      logger.warn(`⚠️ Failed to get metadata for ${id}, treating as changed`)
+      logger.warn(
+        `⚠️ Failed to get metadata for ${id}, treating as changed`,
+        undefined,
+        { fingerprint: METADATA_FAIL_OPEN_FINGERPRINT, tags: { videoId: id } },
+      )
       this.idsToProcess.push(id)
       return
     }

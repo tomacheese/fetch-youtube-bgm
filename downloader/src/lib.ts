@@ -564,6 +564,16 @@ export function downloadVideo(videoId: string): DownloadResult {
 }
 
 /**
+ * メタデータ取得失敗の警告を GlitchTip (Sentry) 上で 1 つの issue にまとめるための fingerprint
+ *
+ * 指定しないとログ文言でグループ化され、動画 ID ごとに別の issue になる
+ */
+export const METADATA_FAIL_OPEN_FINGERPRINT = ['youtube-metadata-fail-open']
+
+/** YouTube の bot 確認で失敗したときの yt-dlp の stderr */
+const BOT_CHECK_PATTERN = /Sign in to confirm you.re not a bot/
+
+/**
  * yt-dlp でダウンロードせずに動画のメタデータ(再生時間・概算ファイルサイズ)を取得する
  *
  * 実際にダウンロードする音声フォーマット (`-f ba`) の値を返す。映像込みの既定フォーマットでは映像側の構成によって概算サイズが変動し、変更なしの動画を誤検知するため使わない
@@ -609,6 +619,11 @@ export async function getVideoMetadata(
     const stderr = getErrorStderr(error)
     logger.warn(
       `⚠️ Failed to get metadata for ${videoId}${stderr ? `: ${stderr}` : ''}`,
+      undefined,
+      // bot 確認以外の失敗は原因を追えるように、まとめない
+      stderr && BOT_CHECK_PATTERN.test(stderr)
+        ? { fingerprint: METADATA_FAIL_OPEN_FINGERPRINT, tags: { videoId } }
+        : undefined,
     )
     return null
   }
