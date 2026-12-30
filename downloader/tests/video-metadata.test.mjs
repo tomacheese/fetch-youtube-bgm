@@ -102,3 +102,74 @@ test('processes a video whose audio filesize changed', async () => {
     ['abcdefghijk'],
   )
 })
+
+/**
+ * 偽の yt-dlp を指定の stderr で失敗させ、getVideoMetadata の警告に渡した Sentry 向けの指定を返す
+ */
+function warnMetaForStderr(message) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'video-metadata-'))
+  try {
+    fs.writeFileSync(
+      path.join(dir, 'yt-dlp'),
+      `#!/bin/sh\necho "${message}" >&2\nexit 1\n`,
+      { mode: 0o755 },
+    )
+    const script = `
+      require('ts-node/register')
+      require('./src/constants').DOWNLOAD_TEMP_DIR = process.argv[1]
+      const { Logger } = require('@book000/node-utils')
+      let meta = null
+      Logger.prototype.warn = (_message, _error, value) => { meta = value ?? null }
+      require('./src/lib').getVideoMetadata('abcdefghijk').then(() =>
+        process.stdout.write(JSON.stringify(meta)),
+      )
+    `
+    const child = spawnSync(process.execPath, ['-e', script, dir], {
+      cwd: fileURLToPath(new URL('..', import.meta.url)),
+      env: {
+        ...process.env,
+        PATH: `${dir}${path.delimiter}${process.env.PATH}`,
+      },
+      encoding: 'utf8',
+    })
+    assert.equal(child.status, 0, child.stderr)
+    return JSON.parse(child.stdout)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+test('groups YouTube bot check failures under one fingerprint', () => {
+  assert.deepEqual(
+    warnMetaForStderr(
+      'ERROR: [youtube] abcdefghijk: Sign in to confirm you’re not a bot.',
+    ),
+    {
+      fingerprint: ['youtube-metadata-fail-open'],
+      tags: { videoId: 'abcdefghijk' },
+    },
+  )
+})
+
+test('keeps other metadata failures separate', () => {
+  assert.equal(
+    warnMetaForStderr(
+      'ERROR: [youtube] abcdefghijk: Sign in to confirm your age',
+    ),
+    null,
+  )
+})
+
+test('groups fail-open warnings under one fingerprint', async () => {
+  const { Logger } = load('@book000/node-utils')
+  const warn = mock.method(Logger.prototype, 'warn', () => {})
+  try {
+    await runFilter(base, null)
+    assert.deepEqual(warn.mock.calls[0].arguments[2], {
+      fingerprint: ['youtube-metadata-fail-open'],
+      tags: { videoId: 'abcdefghijk' },
+    })
+  } finally {
+    warn.mock.restore()
+  }
+})
