@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@book000/node-utils':
-        specifier: 1.27.35
-        version: 1.27.35
+        specifier: 1.27.36
+        version: 1.27.36
       axios:
         specifier: 1.23.0
         version: 1.23.0(debug@4.4.3)
@@ -245,8 +245,8 @@ packages:
     peerDependencies:
       eslint: 10.14.0
 
-  '@book000/node-utils@1.27.35':
-    resolution: {integrity: sha512-0RqAkw6T5nzd4hkHmhe+PxkmfzRVXi8vqMo8SDYXVLRV7P3+/835J7uZQpjOtI16eiZcyGR1DcsynOxrAPVEmA==}
+  '@book000/node-utils@1.27.36':
+    resolution: {integrity: sha512-uQOEzoiVxB50mc5PWqjXG7l6jSTfoDQ89gUXTD3o0+SIaMuU7OUaBpHg9VJvXBK4iwEsoLvx8vAvk8aZkFn6+g==}
 
   '@cacheable/memory@2.2.2':
     resolution: {integrity: sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw==}
@@ -2325,7 +2325,7 @@ snapshots:
       - ts-declaration-location
       - typescript
 
-  '@book000/node-utils@1.27.35':
+  '@book000/node-utils@1.27.36':
     dependencies:
       '@sentry/node': 11.29.0
       cycle: 1.0.3
